@@ -1,0 +1,11 @@
+environment          = "staging"
+az_count             = 2
+single_nat_gateway   = true
+api_desired_count    = 1
+api_max_count        = 3
+worker_desired_count = 1
+db_min_acu           = 0.5
+db_max_acu           = 4
+deletion_protection  = false
+certificate_arn      = "arn:aws:acm:ap-southeast-1:111122223333:certificate/00000000-0000-0000-0000-000000000000"
+image_tag            = "replace-with-git-sha"

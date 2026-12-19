@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secure RAG workspace</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Secure RAG workspace</h1>
+    <p class="muted">Answers come only from documents you are cleared to read, with citations.</p>
+  </header>
+  <main>
+    <section class="card" id="signin">
+      <h2>Sign in</h2>
+      <p class="muted">Paste an API key or an OIDC access token from your identity provider. It is kept in this tab's memory only.</p>
+      <input id="credential" type="password" autocomplete="off" placeholder="rk_... or eyJ...">
+      <button id="connect">Connect</button>
+      <p id="whoami" class="muted"></p>
+    </section>
+
+    <section class="card">
+      <h2>Ask</h2>
+      <form id="ask-form">
+        <textarea id="question" rows="3" maxlength="2000" placeholder="How many days does a customer have to raise a card dispute?"></textarea>
+        <button type="submit">Ask</button>
+      </form>
+      <div id="answer" aria-live="polite"></div>
+      <ol id="citations"></ol>
+    </section>
+
+    <section class="card">
+      <h2>Documents</h2>
+      <form id="upload-form">
+        <input id="file" type="file" accept=".txt,.md,.pdf">
+        <select id="classification">
+          <option>public</option><option selected>internal</option><option>confidential</option><option>restricted</option>
+        </select>
+        <input id="groups" placeholder="allowed groups, comma separated (optional)">
+        <button type="submit">Upload</button>
+      </form>
+      <table>
+        <thead><tr><th>Title</th><th>Label</th><th>Status</th><th>Chunks</th><th>PII redacted</th><th>Quarantined</th></tr></thead>
+        <tbody id="documents"></tbody>
+      </table>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "secure-rag-platform"
+version = "0.1.0"
+description = "Multi-tenant, permission-aware RAG platform with a governed model gateway (production-grade reference build)"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Venugopal A.R." }]
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "pydantic>=2.9",
+  "pydantic-settings>=2.6",
+  "python-multipart>=0.0.18",
+  "httpx>=0.28",
+  "pyjwt[crypto]>=2.10",
+  "pypdf>=5.1",
+  "psycopg[binary]>=3.2",
+  "psycopg-pool>=3.2",
+  "redis>=5.2",
+]
+
+[project.optional-dependencies]
+aws = ["boto3>=1.35"]
+dev = ["pytest>=8.3", "pytest-cov>=6.0", "ruff>=0.8", "mypy>=1.13"]
+
+[project.scripts]
+ragctl = "ragplatform.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ragplatform = ["py.typed", "web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["integration: needs PostgreSQL with pgvector and Redis (RAG_TEST_DATABASE_URL, RAG_TEST_REDIS_URL)"]
+
+[tool.coverage.run]
+source = ["ragplatform"]
+omit = ["src/ragplatform/storage/postgres.py", "src/ragplatform/storage/redis_backends.py", "src/ragplatform/worker.py"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S101", "RUF012"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S108", "S311"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+files = ["src/ragplatform"]
+plugins = ["pydantic.mypy"]

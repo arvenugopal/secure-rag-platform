@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.env
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+eval-report.json
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+dump.rdb

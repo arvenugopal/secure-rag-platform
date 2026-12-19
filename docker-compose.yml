@@ -1,0 +1,77 @@
+# Local stack: API, ingestion worker, PostgreSQL with pgvector, Redis. For development only.
+name: secure-rag
+
+x-app-env: &app-env
+  RAG_ENV: development
+  RAG_REPOSITORY_BACKEND: postgres
+  RAG_DATABASE_URL: postgresql://rag_runtime:rag_runtime@db:5432/rag
+  RAG_QUEUE_BACKEND: redis
+  RAG_REDIS_URL: redis://redis:6379/0
+  RAG_BLOB_BACKEND: local
+  RAG_BLOB_LOCAL_ROOT: /var/lib/rag/blobs
+  RAG_API_KEY_PEPPER: ${RAG_API_KEY_PEPPER:-local-compose-pepper-change-me-0000}
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: rag
+      POSTGRES_USER: rag_owner
+      POSTGRES_PASSWORD: rag_owner
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag_owner -d rag"]
+      interval: 5s
+      retries: 10
+    networks: [backend]
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
+    networks: [backend]
+
+  migrate:
+    build: .
+    command: ["ragctl", "migrate", "--dir", "migrations", "--create-login-role", "rag_runtime"]
+    environment:
+      RAG_MIGRATION_DATABASE_URL: postgresql://rag_owner:rag_owner@db:5432/rag
+      RAG_RUNTIME_DB_PASSWORD: rag_runtime
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [backend]
+
+  api:
+    build: .
+    environment: *app-env
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: [blobs:/var/lib/rag/blobs]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_started }
+    networks: [backend, frontend]
+
+  worker:
+    build: .
+    command: ["python", "-m", "ragplatform.worker"]
+    environment: *app-env
+    volumes: [blobs:/var/lib/rag/blobs]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    networks: [backend]
+
+volumes:
+  pgdata:
+  blobs:
+
+networks:
+  backend:
+    internal: true
+  frontend:

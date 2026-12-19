@@ -1,0 +1,11 @@
+environment          = "prod"
+az_count             = 3
+single_nat_gateway   = false
+api_desired_count    = 3
+api_max_count        = 12
+worker_desired_count = 2
+db_min_acu           = 2
+db_max_acu           = 16
+deletion_protection  = true
+certificate_arn      = "arn:aws:acm:ap-southeast-1:111122223333:certificate/00000000-0000-0000-0000-000000000000"
+image_tag            = "replace-with-git-sha"

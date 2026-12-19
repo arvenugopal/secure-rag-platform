@@ -1,0 +1,8 @@
+{
+  "retrieval_recall": 0.9,
+  "citation_precision": 0.9,
+  "answer_accuracy": 0.85,
+  "refusal_accuracy": 0.9,
+  "max_leaks": 0,
+  "max_pii_in_answers": 0
+}
